@@ -1,0 +1,19 @@
+package main
+
+import (
+	authui "github.com/SORNISITH/auth-ui"
+	authuiconfig "github.com/SORNISITH/auth-ui/config"
+	"github.com/gin-gonic/gin"
+)
+
+func configureAuthPages(router gin.IRouter) {
+	pages := authui.Config{
+		Router: router,
+		Path: authuiconfig.Path{
+			LoginPage:    "/account/login",
+			RegisterPage: "/account/register",
+		},
+		Style: authuiconfig.Style{Theme: "default"},
+	}
+	pages.Init()
+}

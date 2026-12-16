@@ -2,13 +2,12 @@ package ux
 
 import (
 	"fmt"
-	"regexp"
-	"strings"
 	"github.com/SORNISITH/auth-ui/config"
 	"github.com/a-h/templ"
+	"regexp"
+	"strings"
 )
 
-// ai generate stlye shit fk off ai slop
 var presets = map[string]map[string]string{
 	"default": {
 		"primary": "#1B0F45", "primary-hover": "#2d1b69", "on-primary": "#ffffff",
@@ -141,18 +140,6 @@ func styleVars(s *config.Style) templ.SafeCSS {
 	return templ.SafeCSS(b.String())
 }
 
-func ThemeNames() []string {
-	names := make([]string, 0, len(presets))
-	for k := range presets {
-		names = append(names, k)
-	}
-	return names
-}
-
-func propForget(defaultRoute string) string {
-	return "/forget"
-}
-
 // Base CSS (uses the variables from styleVars)
 const baseCSS = `
 body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5;}
@@ -201,4 +188,3 @@ body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(-
 func styles() templ.Component {
 	return templ.Raw("<style>" + baseCSS + "</style>")
 }
-

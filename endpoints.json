@@ -1,0 +1,8 @@
+[
+  {"method": "GET", "path": "/auth/login", "label": "Login page", "description": "Built-in login page", "expect_status": 200},
+  {"method": "GET", "path": "/auth/register", "label": "Register page", "description": "Built-in registration page", "expect_status": 200},
+  {"method": "GET", "path": "/auth/forget", "label": "Forgot password", "description": "Forgot password page", "expect_status": 200},
+  {"method": "GET", "path": "/auth/reset", "label": "Reset password", "description": "Reset page with link token or typed code", "expect_status": 200},
+  {"method": "GET", "path": "/auth/welcome", "label": "Welcome page", "description": "Signed-in welcome page", "expect_status": 200},
+  {"method": "GET", "path": "/auth/login/admin", "label": "Admin login", "description": "Admin login page", "expect_status": 200}
+]

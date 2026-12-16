@@ -1,6 +1,7 @@
 package config
+
 type Style struct {
-	Theme string // "default", "dark", "ocean", "forest", "sunset", "rose", "mono"
+	Theme        string // "default", "light", "dark", "navy", "slate", "green", "red", "classic", "flat", "mono"
 	Primary      string
 	PrimaryHover string
 	OnPrimary    string
@@ -20,29 +21,32 @@ type Style struct {
 	Shadow string // box-shadow value
 }
 
-type Path struct {
+// Provider describes an external sign-in button rendered on login/register pages.
+type Provider struct {
+	ID    string // e.g. "google", "telegram"
+	Label string // button text
+	URL   string // start URL served by auth-api
+}
 
-		Title string
-		LoginPage string
-		LoginAdminPage string
-		WelcomePage string
-		RegisterPage string
-		ForgetPage string
-		
-		LoginBackend string
-		WelcomeBackend string
-		LoginAdminBackend string
-		RegisterBackend string
-		ForgetBackend string
-		ResetBackend string
-		Style *Style
-		TokenReset string
+type Path struct {
+	LoginPage      string
+	LoginAdminPage string
+	WelcomePage    string
+	RegisterPage   string
+	ForgetPage     string
+	ResetPage      string
+
+	LoginBackend      string
+	LoginAdminBackend string
+	RegisterBackend   string
+	ForgetBackend     string
+	ResetBackend      string
+	Providers         []Provider
+	Style             *Style
+	TokenReset        string
 }
 
 func (c *Path) DefaultPath() {
-	if c.Title == "" {
-		c.Title = "Authorization"
-	}
 	if c.LoginPage == "" {
 		c.LoginPage = "/login"
 	}
@@ -54,6 +58,9 @@ func (c *Path) DefaultPath() {
 	}
 	if c.ForgetPage == "" {
 		c.ForgetPage = "/forget"
+	}
+	if c.ResetPage == "" {
+		c.ResetPage = "/reset"
 	}
 	if c.LoginBackend == "" {
 		c.LoginBackend = "/api/login"
@@ -67,9 +74,8 @@ func (c *Path) DefaultPath() {
 	if c.ForgetBackend == "" {
 		c.ForgetBackend = "/api/forget"
 	}
-
-	if c.WelcomeBackend == "" {
-		c.WelcomeBackend = "/api/welcome"
+	if c.ResetBackend == "" {
+		c.ResetBackend = "/api/reset"
 	}
 	if c.WelcomePage == "" {
 		c.WelcomePage = "/welcome"
