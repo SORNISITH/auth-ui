@@ -1,4 +1,10 @@
-# Initialize auth-ui
+# auth-ui
+
+Responsive authentication pages built with Go, Gin, and templ.
+
+![auth-ui sign-in page](screenshot.png)
+
+## Initialize auth-ui
 
 ```go
 router := gin.Default()
