@@ -1,26 +1,58 @@
 # auth-ui
 
-Responsive authentication pages built with Go, Gin, and templ.
+![auth-ui](screenshot.png)
 
-![auth-ui sign-in page](screenshot.png)
-
-## Initialize auth-ui
+## Configuration
 
 ```go
-router := gin.Default()
 pages := authui.Config{
-    Router: router,
-    Path: config.Path{}, // defaults: /login, /register, /login/admin, /welcome, /forget, /reset
-    Style: config.Style{Theme: "default"},
+	Router: router,
+	Path: config.Path{
+		LoginPage:    "/login",
+		RegisterPage: "/register",
+	},
+	Style: config.Style{Theme: "default"},
 }
 pages.Init()
-log.Fatal(router.Run(":8080"))
 ```
 
-To use these pages through `auth-api`, pass `config.Style` as
-`authapi.Config.FrontendOptions`; `auth-api` mounts the pages and their handlers
-during `Init()`.
+### `authui.Config`
 
-The login and register pages render one button per `config.Provider` in
-`config.Path.Providers` (`ID`, `Label`, `URL`). When mounted through `auth-api`,
-those buttons are filled automatically from `authapi.Config.Providers`.
+| Field | Type | Notes |
+| --- | --- | --- |
+| `Router` | `gin.IRouter` | Required |
+| `Path` | `config.Path` | Page routes, backend POST URLs, `Providers`, `Style` |
+| `Style` | `config.Style` | Theme (`default`, `light`, `dark`, `navy`, `slate`, `green`, `red`, `classic`, `flat`, `mono`) and CSS tokens |
+
+### `config.Path`
+
+| Field | Default |
+| --- | --- |
+| `LoginPage` | `/login` |
+| `LoginAdminPage` | `/login/admin` |
+| `RegisterPage` | `/register` |
+| `ForgetPage` | `/forget` |
+| `ResetPage` | `/reset` |
+| `WelcomePage` | `/welcome` |
+| `LoginBackend` | `/api/login` |
+| `LoginAdminBackend` | `/api/admin` |
+| `RegisterBackend` | `/api/register` |
+| `ForgetBackend` | `/api/forget` |
+| `ResetBackend` | `/api/reset` |
+| `Providers` | `[]config.Provider{ID, Label, URL}` |
+
+## API
+
+- `(c *authui.Config) Init()`
+- `(p *config.Path) DefaultPath()`
+
+## Endpoints
+
+| Method | Default Path | Page |
+| --- | --- | --- |
+| `GET` | `/login` | Login |
+| `GET` | `/register` | Register |
+| `GET` | `/login/admin` | Admin login |
+| `GET` | `/forget` | Forgot password |
+| `GET` | `/reset` | Reset password |
+| `GET` | `/welcome` | Welcome |
