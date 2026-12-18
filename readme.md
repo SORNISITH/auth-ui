@@ -5,15 +5,11 @@
 ## Configuration
 
 ```go
-pages := authui.Config{
+err := authui.New(authui.Config{
 	Router: router,
-	Path: config.Path{
-		LoginPage:    "/login",
-		RegisterPage: "/register",
-	},
-	Style: config.Style{Theme: "default"},
-}
-pages.Init()
+	Path:   config.Path{LoginPage: "/signin"},
+	Style:  config.Style{Theme: "dark", Primary: "#0a7"},
+}).Init()
 ```
 
 ### `authui.Config`
@@ -43,7 +39,9 @@ pages.Init()
 
 ## API
 
-- `(c *authui.Config) Init()`
+- `authui.New(cfg) *Module`
+- `(m *Module) Init() error`
+- `(c *authui.Config) Init()` deprecated
 - `(p *config.Path) DefaultPath()`
 
 ## Endpoints

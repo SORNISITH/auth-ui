@@ -1,6 +1,15 @@
+// Package authui:
+//
+//	ui := authui.New(authui.Config{Router: r, Style: config.Style{Theme: "dark"}})
+//	err := ui.Init()
+//
+// Pages: GET /login /login/admin /register /forget /reset?token= /welcome
+// Custom: Config.Path{LoginPage: "/signin", LoginBackend: "/auth/api/login"}
 package authui
 
 import (
+	"errors"
+
 	"github.com/SORNISITH/auth-ui/config"
 	"github.com/SORNISITH/auth-ui/ux"
 	"github.com/a-h/templ"
@@ -13,7 +22,22 @@ type Config struct {
 	Style  config.Style
 }
 
-func (c *Config) Init() {
+type Module struct{ config Config }
+
+func New(config Config) *Module { return &Module{config: config} }
+
+func (m *Module) Init() error {
+	if m.config.Router == nil {
+		return errors.New("auth-ui: Router is required")
+	}
+	mount(m.config)
+	return nil
+}
+
+// Deprecated: use authui.New(cfg).Init().
+func (c *Config) Init() { mount(*c) }
+
+func mount(c Config) {
 	p := c.Path
 	p.DefaultPath()
 	p.Style = &c.Style
@@ -40,5 +64,4 @@ func page(p *config.Path, comp func(*config.Path) templ.Component) gin.HandlerFu
 			c.Error(err)
 		}
 	}
-
 }
