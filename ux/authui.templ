@@ -7,21 +7,38 @@ import (
 templ HTML(prop *config.Path, title string) {
 	<!DOCTYPE html>
 	<html lang="en">
-		<head hx-head="append">
+		<head>
 			<title>{ title }</title>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 			<meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width"/>
 			@styles()
+			<script>
+				document.addEventListener("submit", async e => {
+					const form = e.target, msg = form.querySelector("#msg"), btn = form.querySelector("[type=submit]");
+					if (!msg) return;
+					e.preventDefault();
+					btn.disabled = true;
+					try {
+						const res = await fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)) });
+						if (res.redirected) return location.assign(res.url);
+						msg.innerHTML = await res.text();
+					} catch {
+						msg.textContent = "Could not reach the server. Try again.";
+					} finally {
+						btn.disabled = false;
+					}
+				});
+			</script>
 		</head>
-		<body hx-boost="true" style={ styleVars(prop.Style) }>
+		<body style={ styleVars(prop.Style) }>
 			{ children... }
 		</body>
 	</html>
 }
 
 templ Layout_Container(prop *config.Path) {
-	<div class="ux-page" hx-history="false">
+	<div class="ux-page">
 		{ children... }
 	</div>
 }
@@ -152,11 +169,6 @@ templ Form(endpoint string) {
 	<form
 		method="post"
 		action={ templ.URL(endpoint) }
-		hx-post={ endpoint }
-		hx-target="#msg"
-		hx-validate="true"
-		hx-indicator="#login-process"
-		hx-swap="innerHTML"
 		class="ux-form"
 	>
 		{ children... }
@@ -188,7 +200,7 @@ templ RegisterForm(endpoint string, comp templ.Component) {
 
 templ ButtonSubmit(btnname string) {
 	<button type="submit" class="ux-btn ux-btn-primary">
-		<span id="login-process" class="htmx-indicator ux-spinner"> </span>
+		<span id="login-process" class="ux-spinner"> </span>
 		{ btnname }
 	</button>
 }
@@ -211,10 +223,6 @@ templ ForgotAndRegisterPanel(btnname string, route string, forgetRoute string) {
 		<a href={ templ.URL(forgetRoute) } class="ux-link">Forgot password?</a>
 		<a
 			href={ templ.URL(route) }
-			hx-get={ route }
-			hx-target="body"
-			hx-swap="innerHTML"
-			hx-push-url="true"
 			class="ux-link ux-link-strong"
 		>{ btnname }</a>
 	</div>
@@ -271,10 +279,6 @@ templ LoginAdditional(prop *config.Path) {
 		@ProviderLinks(prop)
 		<a
 			href={ templ.URL(prop.LoginAdminPage) }
-			hx-get={ prop.LoginAdminPage }
-			hx-target="body"
-			hx-swap="innerHTML"
-			hx-push-url="true"
 			class="ux-btn ux-btn-outline"
 		>
 			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -315,10 +319,6 @@ templ Register(prop *config.Path) {
 		<div class="ux-row-center">
 			<a
 				href={ templ.URL(prop.LoginPage) }
-				hx-get={ prop.LoginPage }
-				hx-target="body"
-				hx-swap="innerHTML"
-				hx-push-url="true"
 				class="ux-link"
 			>Already have an account? Sign in</a>
 		</div>
@@ -337,10 +337,6 @@ templ WelcomeBackUser(prop *config.Path) {
 		<div class="ux-stack">
 			<a
 				href={ templ.URL("/") }
-				hx-get="/"
-				hx-push-url="true"
-				hx-swap="innerMorph"
-				hx-target="body"
 				class="ux-btn ux-btn-primary"
 			>
 				Continue
@@ -378,11 +374,6 @@ templ ForgetUser(prop *config.Path) {
 		<form
 			method="post"
 			action={ templ.URL(prop.ForgetBackend) }
-			hx-post={ prop.ForgetBackend }
-			hx-target="closest .ux-card"
-			hx-swap="outerHTML"
-			hx-validate="true"
-			hx-indicator="#login-process"
 			class="ux-form"
 		>
 			@InputEmail()
@@ -392,10 +383,6 @@ templ ForgetUser(prop *config.Path) {
 		<div class="ux-row-center">
 			<a
 				href={ templ.URL(prop.LoginPage) }
-				hx-get={ prop.LoginPage }
-				hx-target="body"
-				hx-swap="innerHTML"
-				hx-push-url="true"
 				class="ux-link"
 			>Back to sign in</a>
 		</div>
