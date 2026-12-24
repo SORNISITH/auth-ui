@@ -184,6 +184,12 @@ body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(-
 .ux-welcome{display:flex;flex-direction:column;align-items:center;gap:.75rem;width:100%;padding:.5rem 0;}
 .ux-welcome-text{margin:0;font-weight:500;color:var(--text);}
 .ux-welcome-line{width:100%;margin:.5rem 0;border-bottom:1px solid var(--border);}
+.ux-part{border-top:1px solid var(--border);}
+.ux-part summary{padding:.75rem 0;font-weight:500;cursor:pointer;}
+.ux-part form{padding-bottom:1rem;}
+.ux-part .ux-passkey{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;overflow-wrap:anywhere;}
+.ux-passkey .ux-msg{flex-basis:100%;}
+.ux-passkey button{background:none;border:0;cursor:pointer;font:inherit;}
 .ux-avatar{display:flex;align-items:center;justify-content:center;width:5rem;height:5rem;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);}
 .ux-avatar svg{width:100%;height:100%;color:var(--muted);}
 `

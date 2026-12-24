@@ -3,13 +3,14 @@
 //	ui := authui.New(authui.Config{Router: r, Style: authui.Style{Theme: "dark"}})
 //	err := ui.Init()
 //
-// Pages: GET /login /login/admin /register /forget /reset?token= /welcome
+// Pages: GET /login /login/admin /register /forget /reset?token= /welcome /confirm?token= /account
 // In auth-api: authapi.Config{UI: authui.New(authui.Config{Style: authui.Style{Theme: "dark"}})}
 // Custom: Config.Path{LoginPage: "/signin", LoginBackend: "/auth/api/login"}
 package authui
 
 import (
 	"errors"
+	"net/http"
 
 	"github.com/SORNISITH/auth-ui/config"
 	"github.com/SORNISITH/auth-ui/ux"
@@ -31,6 +32,7 @@ type Config struct {
 	Router gin.IRouter // not needed with authapi.Config{UI: ui}
 	Path   config.Path
 	Style  config.Style
+	user   func(c *gin.Context) (config.User, bool)
 }
 
 // Module [Public]: auth pages module.
@@ -59,6 +61,7 @@ func (m *Module) Routes() config.Routes {
 		ForgetPage: p.ForgetPage, ResetPage: p.ResetPage, WelcomePage: p.WelcomePage,
 		LoginBackend: p.LoginBackend, LoginAdminBackend: p.LoginAdminBackend, RegisterBackend: p.RegisterBackend,
 		ForgetBackend: p.ForgetBackend, ResetBackend: p.ResetBackend, LogoutBackend: p.LogoutBackend,
+		ConfirmPage: p.ConfirmPage, ConfirmBackend: p.ConfirmBackend, AccountPage: p.AccountPage, AccountBackend: p.AccountBackend, PasskeyBackend: p.PasskeyBackend,
 	}
 }
 
@@ -71,8 +74,10 @@ func (m *Module) Mount(router gin.IRouter, host config.Mount) error {
 		ForgetPage: r.ForgetPage, ResetPage: r.ResetPage, WelcomePage: r.WelcomePage,
 		LoginBackend: r.LoginBackend, LoginAdminBackend: r.LoginAdminBackend, RegisterBackend: r.RegisterBackend,
 		ForgetBackend: r.ForgetBackend, ResetBackend: r.ResetBackend, LogoutBackend: r.LogoutBackend,
+		ConfirmPage: r.ConfirmPage, ConfirmBackend: r.ConfirmBackend, AccountPage: r.AccountPage, AccountBackend: r.AccountBackend, PasskeyBackend: r.PasskeyBackend,
 		Providers: m.config.Path.Providers,
 	}
+	c.user = host.User
 	if len(c.Path.Providers) == 0 {
 		for _, p := range host.Providers {
 			c.Path.Providers = append(c.Path.Providers, config.Provider{ID: p.Name, Label: p.Label, URL: p.URL})
@@ -93,6 +98,28 @@ func mount(c Config) {
 	p.DefaultPath()
 	p.Style = &c.Style
 
+	if c.user == nil {
+		p.AccountPage = ""
+	}
+	if p.ConfirmPage != "" {
+		c.Router.GET(p.ConfirmPage, func(c *gin.Context) {
+			view := p
+			view.TokenReset, view.EmailChange = c.Query("token"), c.Query("change") == "1"
+			page(&view, ux.Page_Confirm)(c)
+		})
+	}
+	if p.AccountPage != "" {
+		user := c.user
+		c.Router.GET(p.AccountPage, func(c *gin.Context) {
+			view, ok := p, false
+			if view.User, ok = user(c); !ok {
+				c.Redirect(http.StatusSeeOther, p.LoginPage)
+				return
+			}
+			c.Header("Cache-Control", "no-store")
+			page(&view, ux.Page_Account)(c)
+		})
+	}
 	c.Router.GET(p.LoginPage, page(&p, ux.Page_Login))
 	c.Router.GET(p.RegisterPage, page(&p, ux.Page_Register))
 	c.Router.GET(p.LoginAdminPage, page(&p, ux.Page_LoginAdmin))

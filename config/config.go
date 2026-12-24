@@ -1,5 +1,7 @@
 package config
 
+import "github.com/gin-gonic/gin"
+
 // Style [Public]: theme and CSS values.
 type Style struct {
 	Theme        string // "default", "light", "dark", "navy", "slate", "green", "red", "classic", "flat", "mono"
@@ -46,10 +48,27 @@ type Path struct {
 	ForgetBackend     string
 	ResetBackend      string
 	LogoutBackend     string
+	ConfirmPage       string // "" -> no page
+	ConfirmBackend    string
+	AccountPage       string // "" -> no page
+	AccountBackend    string
+	PasskeyBackend    string // "" -> no passkeys
 	Providers         []Provider
 	Style             *Style
 	TokenReset        string
+	EmailChange       bool
+	User              User
 }
+
+// User [Public]: signed-in user for the account page.
+type User struct {
+	Email, Username string
+	HasPassword     bool
+	Passkeys        []Passkey
+}
+
+// Passkey [Public]: one passkey on the account page.
+type Passkey struct{ ID, Name, Added string }
 
 // Routes [Public]: page and API paths of the host API.
 type Routes struct {
@@ -57,6 +76,7 @@ type Routes struct {
 	LoginBackend, LoginAdminBackend, RegisterBackend, ForgetBackend             string
 	ResetBackend, LogoutBackend, RefreshBackend                                 string
 	OAuthStart, OAuthCallback                                                   string
+	ConfirmPage, ConfirmBackend, AccountPage, AccountBackend, PasskeyBackend    string
 }
 
 // ProviderLink [Public]: provider button data from the host API.
@@ -71,6 +91,7 @@ type Mount struct {
 	Routes    Routes
 	Options   any
 	Providers []ProviderLink
+	User      func(c *gin.Context) (User, bool) // signed-in user, needed for the account page
 }
 
 // DefaultPath [Public]: fills empty paths with defaults.

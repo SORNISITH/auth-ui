@@ -1,6 +1,6 @@
 # auth-ui: Login pages for Go
 
-Ready pages for login, admin login, sign-up, forgot password, reset password and welcome. Pick a theme or set your own colors and paths. Use it alone in a Gin app or give it to `auth-api`.
+Ready pages for login, admin login, sign-up, forgot password, reset password, welcome, email check and account. Pick a theme or set your own colors and paths. Use it alone in a Gin app or give it to `auth-api`.
 
 ![auth-ui](screenshot.png)
 
@@ -46,6 +46,9 @@ err := authapi.New(authapi.Config{Router: router, Database: store, SessionKey: k
 | `ForgetBackend` | `/api/forget` |
 | `ResetBackend` | `/api/reset` |
 | `LogoutBackend` | `/api/logout` |
+| `ConfirmPage` / `ConfirmBackend` | no page; set by `auth-api`: `/confirm`, `/api/confirm` |
+| `AccountPage` / `AccountBackend` | no page; set by `auth-api`: `/account`, `/api/account` |
+| `PasskeyBackend` | no passkey button; set by `auth-api`: `/api/passkey` |
 | `Providers` | `[]authui.Provider{ID, Label, URL}` |
 
 ## Custom
@@ -77,3 +80,5 @@ authui.Config{Router: router, Path: authui.Path{
 | `GET` | `/forget` | Forgot password |
 | `GET` | `/reset` | Reset password |
 | `GET` | `/welcome` | Welcome |
+| `GET` | `/confirm` | Email check, with `auth-api` |
+| `GET` | `/account` | Account, with `auth-api` |

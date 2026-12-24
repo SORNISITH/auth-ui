@@ -16,20 +16,29 @@ templ HTML(prop *config.Path, title string) {
 			@styles(prop.Style)
 			<script>
 				document.addEventListener("submit", async e => {
-					const form = e.target, msg = form.querySelector("#msg"), btn = form.querySelector("[type=submit]");
+					const form = e.target, msg = form.querySelector(".ux-msg"), btn = form.querySelector("[type=submit]");
 					if (!msg) return;
 					e.preventDefault();
 					btn.disabled = true;
 					try {
-						const res = await fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)) });
+						let res = await fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)) });
+						if (res.ok && form.dataset.passkey) res = await passkey(form, (await res.json()).publicKey);
 						if (res.redirected) return location.assign(res.url);
 						msg.innerHTML = await res.text();
-					} catch {
-						msg.textContent = "Could not reach the server. Try again.";
+					} catch (err) {
+						console.warn(err);
+						msg.textContent = form.dataset.passkey ? "The passkey was not used. Try again, or use another way." : "Could not reach the server. Try again.";
 					} finally {
 						btn.disabled = false;
 					}
 				});
+				// Asks the browser for the passkey and sends it to the server.
+				async function passkey(form, options) {
+					const key = form.dataset.passkey === "create"
+						? await navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options) })
+						: await navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options) });
+					return fetch(form.dataset.finish, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(key) });
+				}
 			</script>
 		</head>
 		<body style={ styleVars(prop.Style) }>
@@ -295,6 +304,12 @@ templ LoginAdditional(prop *config.Path) {
 		<div class="ux-or-line"></div>
 	</div>
 	<div class="ux-stack">
+		if prop.PasskeyBackend != "" {
+			<form method="post" action={ templ.URL(prop.PasskeyBackend + "/start") } data-passkey="get" data-finish={ prop.PasskeyBackend + "/finish" }>
+				<button type="submit" class="ux-btn ux-btn-outline">Sign in with a passkey</button>
+				<section class="ux-msg" role="status"></section>
+			</form>
+		}
 		@ProviderLinks(prop)
 		<a
 			href={ templ.URL(prop.LoginAdminPage) }
@@ -364,6 +379,9 @@ templ WelcomeBackUser(prop *config.Path) {
 			>
 				Continue
 			</a>
+			if prop.AccountPage != "" {
+				<a href={ templ.URL(prop.AccountPage) } class="ux-btn ux-btn-outline">Your account</a>
+			}
 			<form method="post" action={ templ.URL(prop.LogoutBackend) }>
 				<button type="submit" class="ux-btn ux-btn-outline">Sign out</button>
 			</form>
@@ -429,4 +447,118 @@ templ ResetUser(prop *config.Path, token string) {
 			@ErrorReceiver()
 		}
 	}
+}
+
+// Page_Confirm [Public]: page that finishes a sign-up or an email change.
+templ Page_Confirm(prop *config.Path) {
+	@HTML(prop, "Confirm your email") {
+		@Layout_Container(prop) {
+			@LoginCard() {
+				@LoginTittle("Confirm your email")
+				if prop.EmailChange {
+					<p class="ux-sub">Press the button to use this email for your account.</p>
+				} else {
+					<p class="ux-sub">Type the password from your sign-up to finish.</p>
+				}
+				@Form(prop.ConfirmBackend) {
+					<input type="hidden" name="token" value={ prop.TokenReset }/>
+					if !prop.EmailChange {
+						@InputPassword("password", "Password")
+					}
+					@ButtonSubmit("Confirm")
+					@ErrorReceiver()
+				}
+			}
+		}
+	}
+}
+
+// Page_Account [Public]: page to change or delete the account.
+templ Page_Account(prop *config.Path) {
+	@HTML(prop, "Your account") {
+		@Layout_Container(prop) {
+			@LoginCard() {
+				@LoginTittle("Your account")
+				<p class="ux-sub">{ prop.User.Username }, { prop.User.Email }</p>
+				@accountPart("Change name", prop.AccountBackend + "/name", "Save name") {
+					@InputUserName()
+				}
+				if prop.User.HasPassword {
+					@accountPart("Change password", prop.AccountBackend + "/password", "Save password") {
+						@InputPassword("current", "Current password")
+						@InputPassword("password", "New password")
+						@InputPassword("confirm", "Confirm new password")
+					}
+				}
+				if prop.PasskeyBackend != "" {
+					@accountPasskeys(prop)
+				}
+				@accountPart("Change email", prop.AccountBackend + "/email", "Save email") {
+					@InputEmail()
+					if prop.User.HasPassword {
+						@InputPassword("current", "Current password")
+					}
+				}
+				@accountPart("Delete account", prop.AccountBackend + "/delete", "Delete my account") {
+					<p class="ux-sub">This cannot be undone.</p>
+					if prop.User.HasPassword {
+						@InputPassword("current", "Current password")
+					}
+					<div class="ux-field">
+						<label class="ux-label">
+							<input class="ux-input" type="text" name="sure" placeholder="Type DELETE" pattern="DELETE" autocomplete="off" required/>
+						</label>
+						<div class="ux-hint">Type DELETE in capital letters</div>
+					</div>
+				}
+				<div class="ux-divider"></div>
+				<div class="ux-stack">
+					<a href={ templ.URL("/") } class="ux-btn ux-btn-primary">Back</a>
+					<form method="post" action={ templ.URL(prop.LogoutBackend) }>
+						<button type="submit" class="ux-btn ux-btn-outline">Sign out</button>
+					</form>
+				</div>
+			}
+		}
+	}
+}
+
+// accountPart [Private]: one closed form of the account page.
+templ accountPart(title, endpoint, button string) {
+	<details class="ux-part">
+		<summary>{ title }</summary>
+		@Form(endpoint) {
+			{ children... }
+			@ButtonSubmit(button)
+			<section class="ux-msg" role="status"></section>
+		}
+	</details>
+}
+
+// accountPasskeys [Private]: list of passkeys and a form to add one.
+templ accountPasskeys(prop *config.Path) {
+	<details class="ux-part">
+		<summary>Passkeys</summary>
+		<p class="ux-sub">Sign in with your fingerprint, face, screen lock or a security key.</p>
+		for _, p := range prop.User.Passkeys {
+			<form method="post" action={ templ.URL(prop.AccountBackend + "/passkeys/delete") } class="ux-passkey">
+				<input type="hidden" name="id" value={ p.ID }/>
+				<span>{ p.Name }<br/><small>Added { p.Added }</small></span>
+				<button type="submit" class="ux-link" aria-label={ "Remove " + p.Name }>Remove</button>
+				<section class="ux-msg" role="status"></section>
+			</form>
+		}
+		<form method="post" action={ templ.URL(prop.AccountBackend + "/passkeys/start") } class="ux-form" data-passkey="create" data-finish={ prop.AccountBackend + "/passkeys/finish" }>
+			<div class="ux-field">
+				<label class="ux-label">
+					<input class="ux-input" type="text" name="name" placeholder="Name, for example My phone" maxlength="50" autocomplete="off" required/>
+				</label>
+			</div>
+			if prop.User.HasPassword {
+				@InputPassword("current", "Current password")
+			}
+			@ButtonSubmit("Add a passkey")
+			<section class="ux-msg" role="status"></section>
+		</form>
+	</details>
 }
