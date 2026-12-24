@@ -44,6 +44,9 @@ func (m *Module) Init() error {
 	if m.config.Router == nil {
 		return errors.New("auth-ui: Router is required")
 	}
+	if scale := m.config.Style.Scale; scale != 0 && !(scale >= 0.5 && scale <= 3) {
+		return errors.New("auth-ui: Style.Scale must be 0.5 to 3")
+	}
 	mount(m.config)
 	return nil
 }

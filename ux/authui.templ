@@ -13,7 +13,7 @@ templ HTML(prop *config.Path, title string) {
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 			<meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width"/>
-			@styles()
+			@styles(prop.Style)
 			<script>
 				document.addEventListener("submit", async e => {
 					const form = e.target, msg = form.querySelector("#msg"), btn = form.querySelector("[type=submit]");

@@ -20,6 +20,8 @@ type Style struct {
 	Radius string // e.g. "8px"
 	Font   string // e.g. "Inter, system-ui, sans-serif"
 	Shadow string // box-shadow value
+	// Scale: 1.5 (default) -> size of everything, 0.5 to 3; phones keep 1
+	Scale float64
 }
 
 // Provider [Public]: one external sign-in button.

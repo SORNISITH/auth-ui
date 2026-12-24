@@ -169,6 +169,7 @@ body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(-
 .ux-btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);}
 .ux-btn-outline{gap:.5rem;padding:.75rem;background:var(--surface);color:var(--text);border:1px solid var(--border);font-size:.875rem;font-weight:500;}
 .ux-btn-outline:hover{border-color:var(--primary);}
+.ux-btn svg{width:1.25rem;height:1.25rem;}
 .ux-spinner{position:absolute;left:1rem;opacity:0;}
 .ux-stack{display:flex;flex-direction:column;gap:.75rem;width:100%;}
 .ux-or{display:flex;align-items:center;margin:1.25rem 0;font-size:.875rem;text-align:center;color:var(--muted);}
@@ -187,7 +188,11 @@ body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(-
 .ux-avatar svg{width:100%;height:100%;color:var(--muted);}
 `
 
-// styles [Private]: renders the base CSS.
-func styles() templ.Component {
-	return templ.Raw("<style>" + baseCSS + "</style>")
+// styles [Private]: renders the base CSS in the size of the style.
+func styles(s *config.Style) templ.Component {
+	scale := 1.5
+	if s != nil && s.Scale != 0 {
+		scale = s.Scale
+	}
+	return templ.Raw(fmt.Sprintf("<style>%s@media (min-width:640px){html{font-size:%g%%}}</style>", baseCSS, scale*100))
 }
