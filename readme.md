@@ -35,7 +35,18 @@ err := authui.New(authui.Config{
 | `RegisterBackend` | `/api/register` |
 | `ForgetBackend` | `/api/forget` |
 | `ResetBackend` | `/api/reset` |
+| `LogoutBackend` | `/api/logout` |
 | `Providers` | `[]config.Provider{ID, Label, URL}` |
+
+## Custom
+
+```go
+authui.Config{Router: router, Path: config.Path{
+	LoginPage:    "/signin",
+	LoginBackend: "/auth/api/login",
+	Providers:    []config.Provider{{ID: "google", Label: "Continue with Google", URL: "/auth/api/oauth/google"}},
+}}
+```
 
 ## API
 

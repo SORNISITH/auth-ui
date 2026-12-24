@@ -4,6 +4,7 @@ import (
         "github.com/SORNISITH/auth-ui/config"
 )
 
+// HTML [Public]: page shell with styles and the form script.
 templ HTML(prop *config.Path, title string) {
 	<!DOCTYPE html>
 	<html lang="en">
@@ -37,6 +38,7 @@ templ HTML(prop *config.Path, title string) {
 	</html>
 }
 
+// Layout_Container [Public]: centered page container.
 templ Layout_Container(prop *config.Path) {
 	<div class="ux-page">
 		{ children... }
@@ -44,6 +46,7 @@ templ Layout_Container(prop *config.Path) {
 }
 
 
+// Page_Welcome [Public]: welcome page.
 templ Page_Welcome(prop *config.Path) {
 	@HTML(prop, "Welcome") {
 		@Layout_Container(prop) {
@@ -52,6 +55,7 @@ templ Page_Welcome(prop *config.Path) {
 	}
 }
 
+// Page_Login [Public]: login page.
 templ Page_Login(prop *config.Path) {
 	@HTML(prop, "Login") {
 		@Layout_Container(prop) {
@@ -60,6 +64,7 @@ templ Page_Login(prop *config.Path) {
 	}
 }
 
+// Page_LoginAdmin [Public]: admin login page.
 templ Page_LoginAdmin(prop *config.Path) {
 	@HTML(prop, "Admin") {
 		@Layout_Container(prop) {
@@ -68,6 +73,7 @@ templ Page_LoginAdmin(prop *config.Path) {
 	}
 }
 
+// Page_Register [Public]: register page.
 templ Page_Register(prop *config.Path) {
 	@HTML(prop, "Register") {
 		@Layout_Container(prop) {
@@ -77,6 +83,7 @@ templ Page_Register(prop *config.Path) {
 }
 
 
+// InputUserName [Public]: username field.
 templ InputUserName() {
 	<div class="ux-field">
 		<label class="ux-label">
@@ -103,6 +110,7 @@ templ InputUserName() {
 	</div>
 }
 
+// InputEmail [Public]: email field.
 templ InputEmail() {
 	<div class="ux-field">
 		<label class="ux-label">
@@ -118,6 +126,7 @@ templ InputEmail() {
 	</div>
 }
 
+// InputResetCode [Public]: reset code field.
 templ InputResetCode() {
 	<div class="ux-field">
 		<label class="ux-label">
@@ -140,6 +149,7 @@ templ InputResetCode() {
 	</div>
 }
 
+// InputPassword [Public]: password field.
 templ InputPassword(name string, placeholder string) {
 	<div class="ux-field">
 		<label class="ux-label">
@@ -163,8 +173,7 @@ templ InputPassword(name string, placeholder string) {
 	</div>
 }
 
-// Forms
-
+// Form [Public]: form that posts to an endpoint.
 templ Form(endpoint string) {
 	<form
 		method="post"
@@ -175,10 +184,12 @@ templ Form(endpoint string) {
 	</form>
 }
 
+// ErrorReceiver [Public]: place for form messages.
 templ ErrorReceiver() {
 	<section id="msg" class="ux-msg"></section>
 }
 
+// LoginForm [Public]: login fields and button.
 templ LoginForm(endpoint string, comp templ.Component) {
 	@Form(endpoint) {
 		@InputEmail()
@@ -188,6 +199,7 @@ templ LoginForm(endpoint string, comp templ.Component) {
 	}
 }
 
+// RegisterForm [Public]: register fields and button.
 templ RegisterForm(endpoint string, comp templ.Component) {
 	@Form(endpoint) {
 		@InputEmail()
@@ -198,6 +210,7 @@ templ RegisterForm(endpoint string, comp templ.Component) {
 	}
 }
 
+// ButtonSubmit [Public]: submit button.
 templ ButtonSubmit(btnname string) {
 	<button type="submit" class="ux-btn ux-btn-primary">
 		<span id="login-process" class="ux-spinner"> </span>
@@ -206,18 +219,21 @@ templ ButtonSubmit(btnname string) {
 }
 
 
+// LoginCard [Public]: card around a form.
 templ LoginCard() {
 	<div class="ux-card">
 		{ children... }
 	</div>
 }
 
+// LoginTittle [Public]: card title.
 templ LoginTittle(t string) {
 	<div class="ux-title-row">
 		<h1 class="ux-title">{ t }</h1>
 	</div>
 }
 
+// ForgotAndRegisterPanel [Public]: links to the forgot password and register pages.
 templ ForgotAndRegisterPanel(btnname string, route string, forgetRoute string) {
 	<div class="ux-row">
 		<a href={ templ.URL(forgetRoute) } class="ux-link">Forgot password?</a>
@@ -228,6 +244,7 @@ templ ForgotAndRegisterPanel(btnname string, route string, forgetRoute string) {
 	</div>
 }
 
+// ProviderLinks [Public]: external sign-in buttons.
 templ ProviderLinks(prop *config.Path) {
 	for _, p := range prop.Providers {
 		<a
@@ -256,6 +273,7 @@ templ ProviderLinks(prop *config.Path) {
 	}
 }
 
+// ProviderButtons [Public]: divider and external sign-in buttons.
 templ ProviderButtons(prop *config.Path) {
 	if len(prop.Providers) > 0 {
 		<div class="ux-or">
@@ -269,6 +287,7 @@ templ ProviderButtons(prop *config.Path) {
 	}
 }
 
+// LoginAdditional [Public]: external sign-in buttons and the admin login link.
 templ LoginAdditional(prop *config.Path) {
 	<div class="ux-or">
 		<div class="ux-or-line"></div>
@@ -291,6 +310,7 @@ templ LoginAdditional(prop *config.Path) {
 }
 
 
+// LoginUser [Public]: login card.
 templ LoginUser(prop *config.Path) {
 	@LoginCard() {
 		@LoginTittle("Sign In")
@@ -301,6 +321,7 @@ templ LoginUser(prop *config.Path) {
 }
 
 
+// LoginAdmin [Public]: admin login card.
 templ LoginAdmin(prop *config.Path) {
 	@LoginCard() {
 		@LoginTittle("Admin Dashboard")
@@ -310,6 +331,7 @@ templ LoginAdmin(prop *config.Path) {
 	}
 }
 
+// Register [Public]: register card.
 templ Register(prop *config.Path) {
 	@LoginCard() {
 		@LoginTittle("Create Account")
@@ -325,11 +347,12 @@ templ Register(prop *config.Path) {
 	}
 }
 
+// WelcomeBackUser [Public]: welcome card.
 templ WelcomeBackUser(prop *config.Path) {
 	@LoginCard() {
 		<div class="ux-welcome">
 			<div class="ux-avatar">
-				<img src="/static/default-avatar.png" fetchpriority="high" alt="Default profile photo"/>
+				<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="9" r="4"></circle><path d="M4 21a8 7 0 0 1 16 0z"></path></svg>
 			</div>
 			<p class="ux-welcome-text">Welcome back</p>
 			<div class="ux-welcome-line"></div>
@@ -341,15 +364,14 @@ templ WelcomeBackUser(prop *config.Path) {
 			>
 				Continue
 			</a>
-			<a href={ templ.URL(prop.LoginPage) } class="ux-link ux-link-block">
-				Change Account
-			</a>
+			<form method="post" action={ templ.URL(prop.LogoutBackend) }>
+				<button type="submit" class="ux-btn ux-btn-outline">Sign out</button>
+			</form>
 		</div>
 	}
 }
 
-// ---- Forgot password -------------------------------------------------
-
+// Page_Forget [Public]: forgot password page.
 templ Page_Forget(prop *config.Path) {
 	@HTML(prop, "Forgot password") {
 		@Layout_Container(prop) {
@@ -358,6 +380,7 @@ templ Page_Forget(prop *config.Path) {
 	}
 }
 
+// Page_Reset [Public]: reset password page.
 templ Page_Reset(prop *config.Path) {
 	@HTML(prop, "Reset password") {
 		@Layout_Container(prop) {
@@ -366,7 +389,7 @@ templ Page_Reset(prop *config.Path) {
 	}
 }
 
-// Step 1: ask for the email
+// ForgetUser [Public]: card that asks for the email.
 templ ForgetUser(prop *config.Path) {
 	@LoginCard() {
 		@LoginTittle("Forgot password")
@@ -389,7 +412,7 @@ templ ForgetUser(prop *config.Path) {
 	}
 }
 
-// Step 3: the page the email link opens (new password)
+// ResetUser [Public]: card that sets a new password.
 templ ResetUser(prop *config.Path, token string) {
 	@LoginCard() {
 		@LoginTittle("Set new password")

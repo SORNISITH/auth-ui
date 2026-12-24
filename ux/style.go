@@ -97,6 +97,7 @@ var styleOrder = []string{
 }
 
 var safeValue = regexp.MustCompile(`^[a-zA-Z0-9#%.,()\s'"/_-]+$`) // safe css
+// clean [Private]: returns the CSS value, or empty when it is not safe.
 func clean(v string) string {
 	v = strings.TrimSpace(v)
 	if v == "" || !safeValue.MatchString(v) {
@@ -105,6 +106,7 @@ func clean(v string) string {
 	return v
 }
 
+// styleVars [Private]: builds the CSS variables of a style.
 func styleVars(s *config.Style) templ.SafeCSS {
 	if s == nil {
 		s = &config.Style{}
@@ -140,7 +142,7 @@ func styleVars(s *config.Style) templ.SafeCSS {
 	return templ.SafeCSS(b.String())
 }
 
-// Base CSS (uses the variables from styleVars)
+// baseCSS [Private]: page styles.
 const baseCSS = `
 body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5;}
 .ux-page,.ux-page *{box-sizing:border-box;}
@@ -182,9 +184,10 @@ body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(-
 .ux-welcome-text{margin:0;font-weight:500;color:var(--text);}
 .ux-welcome-line{width:100%;margin:.5rem 0;border-bottom:1px solid var(--border);}
 .ux-avatar{display:flex;align-items:center;justify-content:center;width:5rem;height:5rem;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);}
-.ux-avatar img{width:100%;height:100%;object-fit:cover;}
+.ux-avatar svg{width:100%;height:100%;color:var(--muted);}
 `
 
+// styles [Private]: renders the base CSS.
 func styles() templ.Component {
 	return templ.Raw("<style>" + baseCSS + "</style>")
 }

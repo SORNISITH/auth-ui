@@ -1,5 +1,6 @@
 package config
 
+// Style [Public]: theme and CSS values.
 type Style struct {
 	Theme        string // "default", "light", "dark", "navy", "slate", "green", "red", "classic", "flat", "mono"
 	Primary      string
@@ -21,13 +22,14 @@ type Style struct {
 	Shadow string // box-shadow value
 }
 
-// Provider describes an external sign-in button rendered on login/register pages.
+// Provider [Public]: one external sign-in button.
 type Provider struct {
 	ID    string // e.g. "google", "telegram"
 	Label string // button text
 	URL   string // start URL served by auth-api
 }
 
+// Path [Public]: page and API paths.
 type Path struct {
 	LoginPage      string
 	LoginAdminPage string
@@ -41,11 +43,13 @@ type Path struct {
 	RegisterBackend   string
 	ForgetBackend     string
 	ResetBackend      string
+	LogoutBackend     string
 	Providers         []Provider
 	Style             *Style
 	TokenReset        string
 }
 
+// DefaultPath [Public]: fills empty paths with defaults.
 func (c *Path) DefaultPath() {
 	if c.LoginPage == "" {
 		c.LoginPage = "/login"
@@ -76,6 +80,9 @@ func (c *Path) DefaultPath() {
 	}
 	if c.ResetBackend == "" {
 		c.ResetBackend = "/api/reset"
+	}
+	if c.LogoutBackend == "" {
+		c.LogoutBackend = "/api/logout"
 	}
 	if c.WelcomePage == "" {
 		c.WelcomePage = "/welcome"
