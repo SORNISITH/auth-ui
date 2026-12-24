@@ -49,6 +49,28 @@ type Path struct {
 	TokenReset        string
 }
 
+// Routes [Public]: page and API paths of the host API.
+type Routes struct {
+	LoginPage, LoginAdminPage, RegisterPage, ForgetPage, ResetPage, WelcomePage string
+	LoginBackend, LoginAdminBackend, RegisterBackend, ForgetBackend             string
+	ResetBackend, LogoutBackend, RefreshBackend                                 string
+	OAuthStart, OAuthCallback                                                   string
+}
+
+// ProviderLink [Public]: provider button data from the host API.
+type ProviderLink struct {
+	Name  string
+	Label string
+	URL   string
+}
+
+// Mount [Public]: settings the host API passes to a UI.
+type Mount struct {
+	Routes    Routes
+	Options   any
+	Providers []ProviderLink
+}
+
 // DefaultPath [Public]: fills empty paths with defaults.
 func (c *Path) DefaultPath() {
 	if c.LoginPage == "" {

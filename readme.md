@@ -1,4 +1,6 @@
-# auth-ui
+# auth-ui: Login pages for Go
+
+Ready pages for login, admin login, sign-up, forgot password, reset password and welcome. Pick a theme or set your own colors and paths. Use it alone in a Gin app or give it to `auth-api`.
 
 ![auth-ui](screenshot.png)
 
@@ -7,20 +9,27 @@
 ```go
 err := authui.New(authui.Config{
 	Router: router,
-	Path:   config.Path{LoginPage: "/signin"},
-	Style:  config.Style{Theme: "dark", Primary: "#0a7"},
+	Path:   authui.Path{LoginPage: "/signin"},
+	Style:  authui.Style{Theme: "dark", Primary: "#0a7"},
 }).Init()
+```
+
+With `auth-api`:
+
+```go
+ui := authui.New(authui.Config{Style: authui.Style{Theme: "dark"}})
+err := authapi.New(authapi.Config{Router: router, Database: store, SessionKey: key, UI: ui}).Init()
 ```
 
 ### `authui.Config`
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `Router` | `gin.IRouter` | Required |
-| `Path` | `config.Path` | Page routes, backend POST URLs, `Providers`, `Style` |
-| `Style` | `config.Style` | Theme (`default`, `light`, `dark`, `navy`, `slate`, `green`, `red`, `classic`, `flat`, `mono`) and CSS tokens |
+| `Router` | `gin.IRouter` | Required for `Init`; not used with `auth-api` |
+| `Path` | `authui.Path` | Page routes, backend POST URLs, `Providers`, `Style` |
+| `Style` | `authui.Style` | Theme (`default`, `light`, `dark`, `navy`, `slate`, `green`, `red`, `classic`, `flat`, `mono`) and CSS tokens |
 
-### `config.Path`
+### `authui.Path`
 
 | Field | Default |
 | --- | --- |
@@ -36,15 +45,15 @@ err := authui.New(authui.Config{
 | `ForgetBackend` | `/api/forget` |
 | `ResetBackend` | `/api/reset` |
 | `LogoutBackend` | `/api/logout` |
-| `Providers` | `[]config.Provider{ID, Label, URL}` |
+| `Providers` | `[]authui.Provider{ID, Label, URL}` |
 
 ## Custom
 
 ```go
-authui.Config{Router: router, Path: config.Path{
+authui.Config{Router: router, Path: authui.Path{
 	LoginPage:    "/signin",
 	LoginBackend: "/auth/api/login",
-	Providers:    []config.Provider{{ID: "google", Label: "Continue with Google", URL: "/auth/api/oauth/google"}},
+	Providers:    []authui.Provider{{ID: "google", Label: "Continue with Google", URL: "/auth/api/oauth/google"}},
 }}
 ```
 
@@ -52,6 +61,8 @@ authui.Config{Router: router, Path: config.Path{
 
 - `authui.New(cfg) *Module`
 - `(m *Module) Init() error`
+- `(m *Module) Mount(router gin.IRouter, host config.Mount) error` (called by `auth-api`)
+- `(m *Module) Routes() config.Routes`
 - `(c *authui.Config) Init()` deprecated
 - `(p *config.Path) DefaultPath()`
 
