@@ -61,6 +61,15 @@ authui.Config{Router: router, Path: authui.Path{
 }}
 ```
 
+## Theme
+
+Colors, font, gap, corners, borders and shadows come from [theme-ui](https://github.com/SORNISITH/theme-ui). Without it: the default look, light or dark.
+
+```go
+themeui.New(themeui.Config{Router: router, Theme: themeui.Nord}).Init() // all UI modules
+themeui.Config{Pages: map[string]themeui.Theme{"/auth": themeui.Dracula}} // only the sign-in pages
+```
+
 ## API
 
 - `authui.New(cfg) *Module`
