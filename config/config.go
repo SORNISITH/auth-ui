@@ -89,7 +89,6 @@ type ProviderLink struct {
 // Mount [Public]: settings the host API passes to a UI.
 type Mount struct {
 	Routes    Routes
-	Options   any
 	Providers []ProviderLink
 	User      func(c *gin.Context) (User, bool) // signed-in user, needed for the account page
 }

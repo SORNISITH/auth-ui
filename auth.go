@@ -13,7 +13,7 @@ import (
 	"net/http"
 
 	"github.com/SORNISITH/auth-ui/config"
-	"github.com/SORNISITH/auth-ui/ux"
+	"github.com/SORNISITH/auth-ui/internal/ux"
 	"github.com/a-h/templ"
 	"github.com/gin-gonic/gin"
 )
@@ -83,14 +83,8 @@ func (m *Module) Mount(router gin.IRouter, host config.Mount) error {
 			c.Path.Providers = append(c.Path.Providers, config.Provider{ID: p.Name, Label: p.Label, URL: p.URL})
 		}
 	}
-	if style, ok := host.Options.(config.Style); ok && c.Style == (config.Style{}) {
-		c.Style = style
-	}
 	return New(c).Init()
 }
-
-// Deprecated: use authui.New(cfg).Init().
-func (c *Config) Init() { mount(*c) }
 
 // mount [Private]: mounts every page route.
 func mount(c Config) {
