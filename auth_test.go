@@ -63,3 +63,18 @@ func TestAccountAndConfirmPages(t *testing.T) {
 		t.Fatal("email change asks for a password")
 	}
 }
+
+func TestNoSignUp(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	if err := New(Config{Router: r, Path: Path{NoSignUp: true}}).Init(); err != nil {
+		t.Fatal(err)
+	}
+	for path, status := range map[string]int{"/login": 200, "/register": 404} {
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != status || strings.Contains(w.Body.String(), "/register") || status == 200 && !strings.Contains(w.Body.String(), `href="/forget"`) {
+			t.Error(path, w.Code, w.Body)
+		}
+	}
+}

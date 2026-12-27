@@ -42,6 +42,7 @@ err := authapi.New(authapi.Config{Router: router, Database: store, SessionKey: k
 | `WelcomePage` | `/welcome` |
 | `LoginBackend` | `/api/login` |
 | `LoginAdminBackend` | `/api/admin` |
+| `NoSignUp` | `false`; `true`: no register page and no link to it, set by `auth-api` |
 | `RegisterBackend` | `/api/register` |
 | `ForgetBackend` | `/api/forget` |
 | `ResetBackend` | `/api/reset` |

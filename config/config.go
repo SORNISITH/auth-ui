@@ -39,6 +39,7 @@ type Path struct {
 	LoginAdminPage string
 	WelcomePage    string
 	RegisterPage   string
+	NoSignUp       bool // true -> no register page and no link to it
 	ForgetPage     string
 	ResetPage      string
 

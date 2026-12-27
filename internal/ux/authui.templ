@@ -305,7 +305,11 @@ templ LoginUser(prop *config.Path) {
 	@LoginCard() {
 		@LoginTittle("Sign In")
 		@LoginForm(prop.LoginBackend, ButtonSubmit("Sign in"))
-		@ForgotAndRegisterPanel("Register", prop.RegisterPage, prop.ForgetPage)
+		if prop.NoSignUp {
+			<a href={ templ.URL(prop.ForgetPage) } class="ux-link">Forgot password?</a>
+		} else {
+			@ForgotAndRegisterPanel("Register", prop.RegisterPage, prop.ForgetPage)
+		}
 		@LoginAdditional(prop)
 	}
 }

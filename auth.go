@@ -75,7 +75,7 @@ func (m *Module) Mount(router gin.IRouter, host config.Mount) error {
 		LoginBackend: r.LoginBackend, LoginAdminBackend: r.LoginAdminBackend, RegisterBackend: r.RegisterBackend,
 		ForgetBackend: r.ForgetBackend, ResetBackend: r.ResetBackend, LogoutBackend: r.LogoutBackend,
 		ConfirmPage: r.ConfirmPage, ConfirmBackend: r.ConfirmBackend, AccountPage: r.AccountPage, AccountBackend: r.AccountBackend, PasskeyBackend: r.PasskeyBackend,
-		Providers: m.config.Path.Providers,
+		Providers: m.config.Path.Providers, NoSignUp: r.RegisterPage == "",
 	}
 	c.user = host.User
 	if len(c.Path.Providers) == 0 {
@@ -120,7 +120,9 @@ func mount(c Config) {
 		g.Data(http.StatusOK, "text/javascript; charset=utf-8", ux.FormJS)
 	})
 	c.Router.GET(p.LoginPage, page(&p, ux.Page_Login))
-	c.Router.GET(p.RegisterPage, page(&p, ux.Page_Register))
+	if !p.NoSignUp {
+		c.Router.GET(p.RegisterPage, page(&p, ux.Page_Register))
+	}
 	c.Router.GET(p.LoginAdminPage, page(&p, ux.Page_LoginAdmin))
 	c.Router.GET(p.WelcomePage, page(&p, ux.Page_Welcome))
 	c.Router.GET(p.ForgetPage, page(&p, ux.Page_Forget))
