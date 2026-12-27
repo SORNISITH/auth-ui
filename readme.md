@@ -76,7 +76,6 @@ themeui.Config{Pages: map[string]themeui.Theme{"/auth": themeui.Dracula}} // onl
 - `(m *Module) Init() error`
 - `(m *Module) Mount(router gin.IRouter, host config.Mount) error` (called by `auth-api`)
 - `(m *Module) Routes() config.Routes`
-- `(c *authui.Config) Init()` deprecated
 - `(p *config.Path) DefaultPath()`
 
 ## Endpoints
