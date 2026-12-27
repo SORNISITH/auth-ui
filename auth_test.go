@@ -15,10 +15,10 @@ func TestPages(t *testing.T) {
 	if err := New(Config{Router: r}).Init(); err != nil {
 		t.Fatal(err)
 	}
-	form := []string{`form.querySelector(".ux-msg")`, `id="msg"`}
+	form := []string{`<script src="/login.js" defer></script>`, `id="msg"`}
 	for path, want := range map[string][]string{
 		"/login": form, "/login/admin": form, "/register": form, "/forget": form, "/reset": form,
-		"/welcome": {`<form method="post" action="/api/logout">`},
+		"/login.js": {`form.querySelector(".ux-msg")`, "async function passkey"}, "/welcome": {`<form method="post" action="/api/logout">`},
 	} {
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, httptest.NewRequest("GET", path, nil))

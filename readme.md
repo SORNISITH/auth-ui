@@ -90,3 +90,4 @@ themeui.Config{Pages: map[string]themeui.Theme{"/auth": themeui.Dracula}} // onl
 | `GET` | `/welcome` | Welcome |
 | `GET` | `/confirm` | Email check, with `auth-api` |
 | `GET` | `/account` | Account, with `auth-api` |
+| `GET` | `/login.js` | script of the forms |

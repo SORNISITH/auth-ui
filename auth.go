@@ -114,6 +114,11 @@ func mount(c Config) {
 			page(&view, ux.Page_Account)(c)
 		})
 	}
+	c.Router.GET(p.LoginPage+".js", func(g *gin.Context) {
+		g.Header("Cache-Control", "no-cache")
+		g.Header("X-Content-Type-Options", "nosniff")
+		g.Data(http.StatusOK, "text/javascript; charset=utf-8", ux.FormJS)
+	})
 	c.Router.GET(p.LoginPage, page(&p, ux.Page_Login))
 	c.Router.GET(p.RegisterPage, page(&p, ux.Page_Register))
 	c.Router.GET(p.LoginAdminPage, page(&p, ux.Page_LoginAdmin))

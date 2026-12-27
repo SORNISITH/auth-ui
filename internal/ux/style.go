@@ -1,12 +1,18 @@
 package ux
 
 import (
+	_ "embed"
 	"fmt"
 	"github.com/SORNISITH/auth-ui/config"
 	"github.com/a-h/templ"
 	"regexp"
 	"strings"
 )
+
+// FormJS [Public]: sends the forms and asks for passkeys.
+//
+//go:embed form.js
+var FormJS []byte
 
 var presets = map[string]map[string]string{
 	"default": {
