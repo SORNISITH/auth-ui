@@ -169,7 +169,7 @@ const baseCSS = `
 body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5;}
 .ux-page,.ux-page *{box-sizing:border-box;}
 .ux-page{display:flex;align-items:center;justify-content:center;width:100%;min-height:100vh;padding:1rem;background:var(--bg);overflow-x:hidden;}
-.ux-card{width:100%;max-width:28rem;padding:2rem;background:var(--surface);border:var(--nz-border,0);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.ux-card{width:100%;max-width:28rem;padding:2rem;background:var(--surface);border:var(--nz-border,1px solid var(--border));border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
 @media (max-width:639px){
 .ux-page{padding:0;}
 .ux-card{max-width:none;padding:1.5rem;border-width:0;border-radius:0;box-shadow:none;}
