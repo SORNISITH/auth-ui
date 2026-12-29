@@ -187,6 +187,9 @@ body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(-
 .ux-hint{display:none;margin:.25rem 0 0 0;font-size:.75rem;color:var(--error);}
 .ux-label:has(.ux-input:user-invalid) + .ux-hint{display:block;}
 .ux-msg{width:100%;margin-top:.5rem;text-align:center;font-size:.875rem;color:var(--error);}
+.ux-msg:has([role=status]){padding:.75rem 1rem;color:var(--text);border:1px solid var(--nz-good,light-dark(#1a7f37,#62cf7f));border-left-width:4px;}
+.ux-msg [role=status] strong{color:var(--nz-good,light-dark(#1a7f37,#62cf7f));}
+.ux-msg [role=status]+p{margin-top:.35rem;}
 .ux-btn{position:relative;display:flex;align-items:center;justify-content:center;width:100%;padding:.75rem 1rem;border-radius:var(--radius);font:inherit;font-size:1rem;font-weight:600;text-align:center;text-decoration:none;cursor:pointer;transition:background .15s;}
 .ux-btn-primary{background:var(--primary);color:var(--on-primary);border:var(--nz-border,1px solid var(--primary));}
 .ux-btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);}
