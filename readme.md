@@ -1,5 +1,7 @@
 # auth-ui: Login pages for Go
 
+**[Example](https://sornisith.github.io/example/auth-ui)**
+
 Ready pages for login, admin login, sign-up, forgot password, reset password, welcome, email check and account. Pick a theme or set your own colors and paths. Use it alone in a Gin app or give it to `auth-api`.
 
 ![auth-ui](screenshot.png)
