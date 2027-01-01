@@ -15,10 +15,11 @@ templ HTML(prop *config.Path, title string) {
 			<meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width"/>
 			@styles(prop.Style)
 			<script src={ prop.LoginPage + ".js" } defer></script>
+			<link rel="expect" href="#all" blocking="render"/>
 		</head>
 		<body style={ styleVars(prop.Style) }>
 			{ children... }
-		</body>
+		<i id="all" hidden></i></body>
 	</html>
 }
 
