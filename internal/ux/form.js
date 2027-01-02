@@ -22,3 +22,8 @@ async function passkey(form, options) {
 		: await navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options) });
 	return fetch(form.dataset.finish, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(key) });
 }
+// In an iOS or Android app (Capacitor) Google refuses to open, and Telegram returns to the browser: email, phone and passkey stay.
+if (globalThis.Capacitor?.isNativePlatform?.()) addEventListener("DOMContentLoaded", () => {
+	for (const b of document.querySelectorAll("[data-provider=google],[data-provider=telegram]")) b.remove();
+	if (!document.querySelector("[data-provider]")) document.querySelector(".ux-or")?.remove();
+});
