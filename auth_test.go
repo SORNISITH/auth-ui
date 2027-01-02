@@ -1,7 +1,9 @@
 package authui
 
 import (
+	"html/template"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -76,5 +78,17 @@ func TestNoSignUp(t *testing.T) {
 		if w.Code != status || strings.Contains(w.Body.String(), "/register") || status == 200 && !strings.Contains(w.Body.String(), `href="/forget"`) {
 			t.Error(path, w.Code, w.Body)
 		}
+	}
+}
+
+func TestHeader(t *testing.T) {
+	r := gin.New()
+	if err := New(Config{Router: r, Header: func(*gin.Context) template.HTML { return `<b id="menu">my app</b>` }}).Init(); err != nil {
+		t.Fatal(err)
+	}
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest("GET", "/login", nil))
+	if body := w.Body.String(); w.Code != 200 || !regexp.MustCompile(`<body[^>]*><b id="menu">my app</b>`).MatchString(body) {
+		t.Error(w.Code, body)
 	}
 }

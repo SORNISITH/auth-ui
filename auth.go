@@ -9,8 +9,11 @@
 package authui
 
 import (
+	"bytes"
 	"errors"
+	"html/template"
 	"net/http"
+	"slices"
 
 	"github.com/SORNISITH/auth-ui/config"
 	"github.com/SORNISITH/auth-ui/internal/ux"
@@ -32,6 +35,7 @@ type Config struct {
 	Router gin.IRouter // not needed with authapi.Config{UI: ui}
 	Path   config.Path
 	Style  config.Style
+	Header func(c *gin.Context) template.HTML // the navigation of your app on top of every page; nil -> none
 	user   func(c *gin.Context) (config.User, bool)
 }
 
@@ -88,7 +92,7 @@ func (m *Module) Mount(router gin.IRouter, host config.Mount) error {
 
 // mount [Private]: mounts every page route.
 func mount(c Config) {
-	p := c.Path
+	p, header := c.Path, c.Header
 	p.DefaultPath()
 	p.Style = &c.Style
 
@@ -99,7 +103,7 @@ func mount(c Config) {
 		c.Router.GET(p.ConfirmPage, func(c *gin.Context) {
 			view := p
 			view.TokenReset, view.EmailChange = c.Query("token"), c.Query("change") == "1"
-			page(&view, ux.Page_Confirm)(c)
+			page(header, &view, ux.Page_Confirm)(c)
 		})
 	}
 	if p.AccountPage != "" {
@@ -111,7 +115,7 @@ func mount(c Config) {
 				return
 			}
 			c.Header("Cache-Control", "no-store")
-			page(&view, ux.Page_Account)(c)
+			page(header, &view, ux.Page_Account)(c)
 		})
 	}
 	c.Router.GET(p.LoginPage+".js", func(g *gin.Context) {
@@ -119,29 +123,35 @@ func mount(c Config) {
 		g.Header("X-Content-Type-Options", "nosniff")
 		g.Data(http.StatusOK, "text/javascript; charset=utf-8", ux.FormJS)
 	})
-	c.Router.GET(p.LoginPage, page(&p, ux.Page_Login))
+	c.Router.GET(p.LoginPage, page(header, &p, ux.Page_Login))
 	if !p.NoSignUp {
-		c.Router.GET(p.RegisterPage, page(&p, ux.Page_Register))
+		c.Router.GET(p.RegisterPage, page(header, &p, ux.Page_Register))
 	}
-	c.Router.GET(p.LoginAdminPage, page(&p, ux.Page_LoginAdmin))
-	c.Router.GET(p.WelcomePage, page(&p, ux.Page_Welcome))
-	c.Router.GET(p.ForgetPage, page(&p, ux.Page_Forget))
+	c.Router.GET(p.LoginAdminPage, page(header, &p, ux.Page_LoginAdmin))
+	c.Router.GET(p.WelcomePage, page(header, &p, ux.Page_Welcome))
+	c.Router.GET(p.ForgetPage, page(header, &p, ux.Page_Forget))
 	c.Router.GET(p.ResetPage, func(c *gin.Context) {
 		pagePath := p
 		pagePath.TokenReset = c.Query("token")
-		c.Header("Content-Type", "text/html; charset=utf-8")
-		if err := ux.Page_Reset(&pagePath).Render(c.Request.Context(), c.Writer); err != nil {
-			c.Error(err)
-		}
+		page(header, &pagePath, ux.Page_Reset)(c)
 	})
 }
 
 // page [Private]: returns a handler that renders one page.
-func page(p *config.Path, comp func(*config.Path) templ.Component) gin.HandlerFunc {
+func page(header func(*gin.Context) template.HTML, p *config.Path, comp func(*config.Path) templ.Component) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Header("Content-Type", "text/html; charset=utf-8")
-		if err := comp(p).Render(c.Request.Context(), c.Writer); err != nil {
+		var body bytes.Buffer
+		if err := comp(p).Render(c.Request.Context(), &body); err != nil {
 			c.Error(err)
+			c.String(http.StatusInternalServerError, "something went wrong, try again")
+			return
 		}
+		text := body.Bytes()
+		if at := bytes.Index(text, []byte("<body")); header != nil && at >= 0 {
+			at += bytes.IndexByte(text[at:], '>') + 1
+			text = slices.Concat(text[:at], []byte(header(c)), text[at:])
+		}
+		_, _ = c.Writer.Write(text)
 	}
 }

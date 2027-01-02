@@ -6,7 +6,7 @@ document.addEventListener("submit", async e => {
 	try {
 		let res = await fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)) });
 		if (res.ok && form.dataset.passkey) res = await passkey(form, (await res.json()).publicKey);
-		if (res.redirected) return location.assign(res.url);
+		if (res.redirected) return location.replace(res.url); // "back" does not show the form again
 		msg.innerHTML = await res.text();
 	} catch (err) {
 		console.warn(err);

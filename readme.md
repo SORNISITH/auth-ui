@@ -30,6 +30,7 @@ err := authapi.New(authapi.Config{Router: router, Database: store, SessionKey: k
 | `Router` | `gin.IRouter` | Required for `Init`; not used with `auth-api` |
 | `Path` | `authui.Path` | Page routes, backend POST URLs, `Providers`, `Style` |
 | `Style` | `authui.Style` | Theme (`default`, `light`, `dark`, `navy`, `slate`, `green`, `red`, `classic`, `flat`, `mono`) and CSS tokens |
+| `Header` | `func(c *gin.Context) template.HTML` | none; the navigation of your app on top of every page |
 | `Style.Scale` | `float64` | `1.5`; `1` = normal size, `0.5` to `3`; phones always `1` |
 
 ### `authui.Path`
